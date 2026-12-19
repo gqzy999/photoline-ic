@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"verify":"node verify.mjs"},"dependencies":{"genlayer-js":"2.2.1","viem":"2.58.14"}}

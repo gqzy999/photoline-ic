@@ -1,0 +1,5 @@
+[
+ ["Split",{"field":["Ada","Bo","Cy"],"cut":2,"notes":["Ada finished before Bo.","Cy crossed the finish behind Ada."]}],
+ ["Clear",{"field":["Ada","Bo","Cy"],"cut":2,"notes":["Cy finished after Bo.","Ada beat Cy to the finish line."]}],
+ ["Dispute",{"field":["Ada","Bo","Cy"],"cut":1,"notes":["Ada finished before Bo.","Bo finished before Cy.","Cy finished before Ada."]}]
+]
