@@ -1,66 +1,55 @@
 # PhotoLine
 
-[Stable Studionet](https://explorer-studio.genlayer.com/address/0xEb1e2b37F888200EFf3EfE375148e8a478472306) · [Contract](contract.py) · [Cases](cases.json) · [Evidence](network.json)
+[Contract](https://explorer-studio.genlayer.com/address/0x579eC925E609bfa6DEbfbD9763eAbf83309b5e84) · [Source](contract.py) · [Records](network.json)
 
-A tournament can know who advances even when the exact finish order is unresolved. PhotoLine takes independent pairwise statements and reports which racers qualify in every consistent ordering. Use it as an advancement check before requesting another camera angle.
+A race organizer needs an advancing set even if the exact finish order is unknown. PhotoLine binds the organizer to a panel before any evidence arrives. No single official can publish the cut, and the organizer cannot rewrite another judge's observations.
 
-## Judge interface
+## Panel protocol
 
-Use 2–9 distinct ASCII alphabetic racer names (up to 16 letters), a cut from 1 to field size minus one and 1–14 public notes of at most 100 trimmed characters. Each note must name both racers as separate words. Write one strict finish comparison per note. Ties, speculation and mid-race observations are unsupported.
+The organizer opens a heat with 2–9 unique ASCII names, a cut below field size and 3–5 distinct addresses excluding the organizer. The first two judges each submit one bundle of 1–14 explicit finish comparisons. A reserve may add a bundle only in REVIEW. Reports are public and sequential. Each address gets one report per heat.
 
-Each validator reconstructs the entire ordered list of earlier/later pairs. Both names must occur in the note, and disagreement on even one pair rejects equivalence. Contradictory observations are preserved. For each reachable finisher set the contract counts legal extensions by adding one racer whose predecessors have already arrived. In an acyclic field every reachable prefix extends to a full ordering.
+GenLayer independently interprets each judge's original text. Both names must be present. Equivalence compares transitive closures, so a redundant implied edge cannot change the verdict. A subset dynamic program counts compatible total orders and computes all possible sets at the cut. Only DECIDED exposes a nonempty advance(owner,ref) JSON list. REVIEW leaves the cut locked. CONFLICT means a cycle and freezes the heat. A new heat requires a fresh identifier. A missing judge or exhausted reserve panel can leave a race unresolved.
 
-- CONFLICT means there is no complete ordering. Do not award a place.
-- REVIEW lists everyone guaranteed to advance and everyone on the boundary.
-- DECIDED means all legal orders give the same advancing set.
+Heat demonstrates two primary submissions, an unresolved second place, and a reserve decision advancing Ada and Bo. Trial freezes after contradictory reports. Offline tests also compare 192 cut computations against exhaustive permutations.
 
-Split and Clear each allow two orders but only Clear fixes the cut. Dispute is a cycle. The counts are possibilities, not probabilities. Claims are supplied by the caller. The contract neither authenticates judges nor examines race footage. An integrator should pin the authorized owner and reference. The test suite cross-checks 192 cut calculations against permutation enumeration.
+The panel is chosen by the organizer. Addresses provide attribution, not proof of distinct humans or truthful observations. No camera feed, payouts or identity service are assumed.
 
+## Calling the contract
 
-## Contract interface
+Stable Studionet 61999 · https://studio.genlayer.com/api
 
-Stable Studionet (61999) · https://studio.genlayer.com/api
+[Examples](cases.json) are ordered triples of signer index, event reference and input. Replace the example addresses throughout when running your own sequence. A reference is unique per sender, 1–24 ASCII alphanumeric characters. Each successful write stores an immutable event. To read the latest state call current with the original creator and opening reference. Event keys use the lowercase sender address, a slash and the case-sensitive reference.
 
-`submit(ref, payload)` writes once per sender and reference. Use 1–24 ASCII letters or digits and a JSON string up to 2400 characters. An immutable record appears only after successful execution. Use a fresh reference for a revision. Read `get(owner, ref)` at latest-final. An empty string means no such record. Example for a funded genlayer-js 2.2.1 Studionet client with signing enabled:
+With a funded genlayer-js 2.2.1 client on Studionet:
 
 ```js
-const address = "0xEb1e2b37F888200EFf3EfE375148e8a478472306"
-const input = {
-  "field": [
-    "Ada",
-    "Bo",
-    "Cy"
-  ],
-  "cut": 2,
-  "notes": [
-    "Ada finished before Bo.",
-    "Cy crossed the finish behind Ada."
-  ]
-}
-const ref = crypto.randomUUID().replaceAll("-", "").slice(0, 18)
+const address = "0x579eC925E609bfa6DEbfbD9763eAbf83309b5e84"
+const [actor, ref, input] = cases[0]
 const fees = await client.estimateTransactionFees({})
 const hash = await client.writeContract({
   address, functionName: "submit", args: [ref, JSON.stringify(input)],
   value: 0n, leaderOnly: false, fees
 })
-// After checking the receipt as in verify.mjs, use the sender's address.
+// Check finality and execution before reading, as in verify.mjs.
 const raw = await client.readContract({
-  address, functionName: "get", args: [owner, ref],
+  address, functionName: "get", args: [senderAddress, ref],
   transactionHashVariant: "latest-final"
 })
 ```
 
-All inputs are public. Contract call value is zero. The protocol requires a test GEN consensus deposit. A finalized transaction can still fail. Require FINALIZED, SUCCESS, MAJORITY_AGREE and a matching readback before using a result.
+Inputs are public. The application receives no value. Studionet charges a consensus deposit in test GEN. Use Node 24 with npm ci and npm run verify for read-only checks of deployment bytes, receipts, sender, target and finalized readbacks. Run python3 test.py for offline checks. The recorded scenarios use controlled test signers, not independent human witnesses.
 
-## Reproduction
+[Earlier deployment](history/v1/network.json) · [Earlier source](history/v1/contract.py). Historical files refer to their own deployment.
 
-Run `python3 test.py` offline for deterministic checks using recorded observations. Run `npm ci` with Node 24 and `npm run verify` for read-only RPC checks of deployment bytes, sender, destination, receipts and finalized state. No signer is required for verification.
+## Studionet transactions
 
-Source SHA-256 `e8aeda67651ea2c1c4fa1c668fc03093a87ee689bd1f1e920bb50be3f872aae9`
-
-| Reference | Result | Explorer |
+| Event | Outcome | Explorer |
 |---|---|---|
-| deploy | Deployment | [0xfd1a9e16c2…](https://explorer-studio.genlayer.com/tx/0xfd1a9e16c2c135f2bf87b50a3e29b215149586844b51e4e65b70f5d34f5ee80f) |
-| Split | REVIEW | [0x65b4f55c46…](https://explorer-studio.genlayer.com/tx/0x65b4f55c46f0f957d51aa3081cd44f190383516e4affac9678ae05fe334af897) |
-| Clear | DECIDED | [0x9c0b761d56…](https://explorer-studio.genlayer.com/tx/0x9c0b761d56be6850e91083af65e69abeaa00813038b3e6a714b725deb35a3dda) |
-| Dispute | CONFLICT | [0x7ce1b8038c…](https://explorer-studio.genlayer.com/tx/0x7ce1b8038c345381a206b9c67958392ace3df6269573b1f92462b8992b33ae08) |
+| deploy | Deployment | [0x655f304ba8…](https://explorer-studio.genlayer.com/tx/0x655f304ba8b110296d2bbb5033c8fbbbe23c3a730d92a824c8a94083ca40750d) |
+| Heat | COLLECTING | [0xf7f9311c9c…](https://explorer-studio.genlayer.com/tx/0xf7f9311c9c0c36cead7bdd326aa8507b5e106a4e001985652bbb6789ac7d6005) |
+| North | COLLECTING | [0xbf11f9c4e8…](https://explorer-studio.genlayer.com/tx/0xbf11f9c4e8f494ae6db8d401f8ee31ca0ff7b7f0b1cb0c4cb76dead0aebb5258) |
+| South | REVIEW | [0x2fbe4a26bd…](https://explorer-studio.genlayer.com/tx/0x2fbe4a26bdec699293f4de17b09e8713dc9eafa0e47b12045b936a137ef3dc02) |
+| Reserve | DECIDED | [0x82d49cee03…](https://explorer-studio.genlayer.com/tx/0x82d49cee03dd947830d3962339837c0741e5039b0833d0161fbccce1a72ad14f) |
+| Trial | COLLECTING | [0x6a47640a6a…](https://explorer-studio.genlayer.com/tx/0x6a47640a6adc0af3183516546ee912d0cdc5141544dbe956d2269bd589fcd4d1) |
+| East | COLLECTING | [0x6465626827…](https://explorer-studio.genlayer.com/tx/0x646562682770eeb0941291b162167c6d4769098b6aec322cb72544ccd6bdce58) |
+| West | CONFLICT | [0x8e8fc071ce…](https://explorer-studio.genlayer.com/tx/0x8e8fc071ce112e423aede343acdf5a29fc06da4ffc936daa8e604ad311c690dd) |

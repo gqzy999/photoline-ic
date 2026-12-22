@@ -1,10 +1,11 @@
-"""Replay finalized observations without a VM, network or signing key."""
-import json
+"""Offline replay of recorded observations. No live consensus is simulated."""
 from pathlib import Path
+import json
 
 source = Path("contract.py").read_text().split("class ")[0]
 exec(source.replace("from genlayer import *", ""))
-records = json.loads(Path("network.json").read_text())["transactions"][1:]
+log = json.loads(Path("network.json").read_text())
+states = {t["ref"]:t["state"] for t in log["transactions"][1:]}
 
 
 def rejects(fn, *args):
@@ -15,16 +16,15 @@ def rejects(fn, *args):
     raise AssertionError(args)
 
 
-for tx in records:
-    record = tx["state"]
-    data = record["input"]
-    prepare(data)
-    observed = record["snapshot"] if "snapshot" in record else normalize(data, record["rows"])
-    assert solve(data, observed) == record["result"]
-    print(tx["ref"], record["result"]["status"])
-
+for s in states.values():
+    reports = s["reports"]
+    if len(reports)>=2:
+        assert solve(s["race"],[p for report in reports.values() for p in report["edges"]]) == s["result"]
+assert states["South"]["result"]["status"]=="REVIEW"
+assert states["Reserve"]["result"]["qualified"]==["Ada","Bo"]
+assert states["West"]["result"]["status"]=="CONFLICT"
+assert len(states["Reserve"]["reports"])==3
 from itertools import permutations, combinations
-assert [x["state"]["result"]["status"] for x in records] == ["REVIEW","DECIDED","CONFLICT"]
 field = list("ABCD")
 edges = list(combinations(field, 2))
 for mask in range(64):
@@ -36,4 +36,3 @@ for mask in range(64):
         assert r["orders"] == len(orders)
         assert set(r["qualified"]) == set.intersection(*cuts)
         assert set(r["contested"]) == set.union(*cuts)-set.intersection(*cuts)
-rejects(normalize, records[0]["state"]["input"], [["Ada","Cy"],["Ada","Cy"]])

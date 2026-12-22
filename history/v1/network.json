@@ -1,0 +1,177 @@
+{
+  "who": "0x6482edee8fCf7Da8Ef29Cd5003948c5bd43ffcFc",
+  "transactions": [
+    {
+      "ref": "deploy",
+      "hash": "0xfd1a9e16c2c135f2bf87b50a3e29b215149586844b51e4e65b70f5d34f5ee80f",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "SUCCESS",
+      "leader_only": false,
+      "sender": "0x6482edee8fCf7Da8Ef29Cd5003948c5bd43ffcFc",
+      "to": "0xEb1e2b37F888200EFf3EfE375148e8a478472306",
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+      }
+    },
+    {
+      "ref": "Split",
+      "hash": "0x65b4f55c46f0f957d51aa3081cd44f190383516e4affac9678ae05fe334af897",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "SUCCESS",
+      "leader_only": false,
+      "sender": "0x6482edee8fCf7Da8Ef29Cd5003948c5bd43ffcFc",
+      "to": "0xEb1e2b37F888200EFf3EfE375148e8a478472306",
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      },
+      "state": {
+        "input": {
+          "cut": 2,
+          "field": [
+            "Ada",
+            "Bo",
+            "Cy"
+          ],
+          "notes": [
+            "Ada finished before Bo.",
+            "Cy crossed the finish behind Ada."
+          ]
+        },
+        "result": {
+          "contested": [
+            "Bo",
+            "Cy"
+          ],
+          "distinct_cuts": 2,
+          "orders": 2,
+          "qualified": [
+            "Ada"
+          ],
+          "status": "REVIEW"
+        },
+        "rows": [
+          [
+            "Ada",
+            "Bo"
+          ],
+          [
+            "Ada",
+            "Cy"
+          ]
+        ]
+      }
+    },
+    {
+      "ref": "Clear",
+      "hash": "0x9c0b761d56be6850e91083af65e69abeaa00813038b3e6a714b725deb35a3dda",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "SUCCESS",
+      "leader_only": false,
+      "sender": "0x6482edee8fCf7Da8Ef29Cd5003948c5bd43ffcFc",
+      "to": "0xEb1e2b37F888200EFf3EfE375148e8a478472306",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+      },
+      "state": {
+        "input": {
+          "cut": 2,
+          "field": [
+            "Ada",
+            "Bo",
+            "Cy"
+          ],
+          "notes": [
+            "Cy finished after Bo.",
+            "Ada beat Cy to the finish line."
+          ]
+        },
+        "result": {
+          "contested": [],
+          "distinct_cuts": 1,
+          "orders": 2,
+          "qualified": [
+            "Ada",
+            "Bo"
+          ],
+          "status": "DECIDED"
+        },
+        "rows": [
+          [
+            "Bo",
+            "Cy"
+          ],
+          [
+            "Ada",
+            "Cy"
+          ]
+        ]
+      }
+    },
+    {
+      "ref": "Dispute",
+      "hash": "0x7ce1b8038c345381a206b9c67958392ace3df6269573b1f92462b8992b33ae08",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "SUCCESS",
+      "leader_only": false,
+      "sender": "0x6482edee8fCf7Da8Ef29Cd5003948c5bd43ffcFc",
+      "to": "0xEb1e2b37F888200EFf3EfE375148e8a478472306",
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+      },
+      "state": {
+        "input": {
+          "cut": 1,
+          "field": [
+            "Ada",
+            "Bo",
+            "Cy"
+          ],
+          "notes": [
+            "Ada finished before Bo.",
+            "Bo finished before Cy.",
+            "Cy finished before Ada."
+          ]
+        },
+        "result": {
+          "orders": 0,
+          "status": "CONFLICT"
+        },
+        "rows": [
+          [
+            "Ada",
+            "Bo"
+          ],
+          [
+            "Bo",
+            "Cy"
+          ],
+          [
+            "Cy",
+            "Ada"
+          ]
+        ]
+      }
+    }
+  ],
+  "address": "0xEb1e2b37F888200EFf3EfE375148e8a478472306"
+}

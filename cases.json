@@ -1,5 +1,86 @@
 [
- ["Split",{"field":["Ada","Bo","Cy"],"cut":2,"notes":["Ada finished before Bo.","Cy crossed the finish behind Ada."]}],
- ["Clear",{"field":["Ada","Bo","Cy"],"cut":2,"notes":["Cy finished after Bo.","Ada beat Cy to the finish line."]}],
- ["Dispute",{"field":["Ada","Bo","Cy"],"cut":1,"notes":["Ada finished before Bo.","Bo finished before Cy.","Cy finished before Ada."]}]
+  [
+    0,
+    "Heat",
+    {
+      "field": [
+        "Ada",
+        "Bo",
+        "Cy"
+      ],
+      "cut": 2,
+      "judges": [
+        "0x6964e66ccd1d4a79d848ff71e1d5e56e7c4577ba",
+        "0xacf500e68de48dfa6660a45b788c30217dbff538",
+        "0xf4507090e51c8f7e4cb22af2f973793b9f26297e"
+      ]
+    }
+  ],
+  [
+    1,
+    "North",
+    {
+      "race": "0x11b791d9e71d954eaca6e584a1792a78dcfa31cb/Heat",
+      "notes": [
+        "Ada finished before Bo."
+      ]
+    }
+  ],
+  [
+    2,
+    "South",
+    {
+      "race": "0x11b791d9e71d954eaca6e584a1792a78dcfa31cb/Heat",
+      "notes": [
+        "Cy crossed the finish line after Ada."
+      ]
+    }
+  ],
+  [
+    3,
+    "Reserve",
+    {
+      "race": "0x11b791d9e71d954eaca6e584a1792a78dcfa31cb/Heat",
+      "notes": [
+        "Bo finished ahead of Cy."
+      ]
+    }
+  ],
+  [
+    0,
+    "Trial",
+    {
+      "field": [
+        "Ada",
+        "Bo",
+        "Cy"
+      ],
+      "cut": 1,
+      "judges": [
+        "0x6964e66ccd1d4a79d848ff71e1d5e56e7c4577ba",
+        "0xacf500e68de48dfa6660a45b788c30217dbff538",
+        "0xf4507090e51c8f7e4cb22af2f973793b9f26297e"
+      ]
+    }
+  ],
+  [
+    1,
+    "East",
+    {
+      "race": "0x11b791d9e71d954eaca6e584a1792a78dcfa31cb/Trial",
+      "notes": [
+        "Ada finished before Bo."
+      ]
+    }
+  ],
+  [
+    2,
+    "West",
+    {
+      "race": "0x11b791d9e71d954eaca6e584a1792a78dcfa31cb/Trial",
+      "notes": [
+        "Bo finished ahead of Ada."
+      ]
+    }
+  ]
 ]

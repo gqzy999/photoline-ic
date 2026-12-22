@@ -65,32 +65,81 @@ def solve(d, rows):
             "qualified":locked,"contested":possible,"distinct_cuts":len(cuts)}
 
 
+def edges(d, rows):
+    # Canonical transitive closure, including cycles as self edges.
+    pairs = set(tuple(p) for p in normalize(d, rows))
+    for m in d["field"]:
+        pairs.update([(a,b) for a,x in pairs for y,b in pairs if x == m == y])
+    return [list(p) for p in sorted(pairs)]
+
+
+def valid_address(s):
+    return type(s) is str and len(s)==42 and s.startswith("0x") and all(
+        c in "0123456789abcdef" for c in s[2:]) and int(s,16)>0
+
+
 class PhotoLine(gl.Contract):
     records: TreeMap[str, str]
+    latest: TreeMap[str, str]
 
     def __init__(self):
         pass
 
+    @gl.public.view
+    def get(self, owner: str, ref: str) -> str:
+        return self.records.get(owner.lower()+"/"+ref, "")
+
+    @gl.public.view
+    def current(self, owner: str, ref: str) -> str:
+        return self.latest.get(owner.lower()+"/"+ref, "")
+
     @gl.public.write
     def submit(self, ref: str, payload: str) -> None:
         check(ref.isascii() and ref.isalnum() and 1 <= len(ref) <= 24)
-        key = str(gl.message.sender_address).lower() + "/" + ref
-        check(not self.records.get(key, "") and len(payload) <= 2400)
-        data = json.loads(payload)
-        prompt = prepare(data)
+        sender = str(gl.message.sender_address).lower()
+        key = sender+"/"+ref
+        check(not self.records.get(key,"") and len(payload) <= 2400)
+        d = json.loads(payload)
+        check(type(d) is dict)
+        if "judges" in d:
+            check(sorted(d) == ["cut","field","judges"])
+            judges = d["judges"]
+            check(type(judges) is list and 3 <= len(judges) <= 5)
+            check(all(valid_address(j) for j in judges))
+            check(len(set(judges)) == len(judges) and sender not in judges)
+            prepare({"field":d["field"],"cut":d["cut"],"notes":["setup"]})
+            room = key
+            state = {"race":d,"reports":{},"result":{"status":"COLLECTING"}}
+        else:
+            check(sorted(d) == ["notes","race"])
+            room = d["race"]
+            state = json.loads(self.latest[room])
+            race = state["race"]
+            reports = state["reports"]
+            status = state["result"]["status"]
+            check(status in ("COLLECTING","REVIEW") and sender not in reports)
+            panel = race["judges"]
+            check(sender in (panel[:2] if status=="COLLECTING" else panel[2:]))
+            query = {"field":race["field"],"cut":race["cut"],"notes":d["notes"]}
+            prompt = prepare(query)
 
-        def observe():
-            value = gl.nondet.exec_prompt(prompt, response_format="json")["rows"]
-            return pack(normalize(data, value))
+            def observe():
+                rows = gl.nondet.exec_prompt(prompt, response_format="json")["rows"]
+                return pack(edges(query,rows))
 
-        def validate(proposal):
-            return isinstance(proposal, gl.vm.Return) and proposal.calldata == observe()
+            def validate(proposal):
+                return isinstance(proposal,gl.vm.Return) and proposal.calldata == observe()
 
-        raw = gl.vm.run_nondet_unsafe(observe, validate)
-        rows = normalize(data, json.loads(raw))
-        result = solve(data, rows)
-        self.records[key] = pack({"input": data, "rows": rows, "result": result})
+            accepted = json.loads(gl.vm.run_nondet_unsafe(observe,validate))
+            reports[sender] = {"notes":d["notes"],"edges":accepted}
+            if len(reports) >= 2:
+                state["result"] = solve(race,[p for r in reports.values() for p in r["edges"]])
+        state.update({"event":key,"input":d,"room":room})
+        self.records[key] = pack(state)
+        self.latest[room] = pack(state)
 
     @gl.public.view
-    def get(self, owner: str, ref: str) -> str:
-        return self.records.get(owner.lower() + "/" + ref, "")
+    def advance(self, owner: str, ref: str) -> str:
+        state = json.loads(self.latest[owner.lower()+"/"+ref])
+        r = state["result"]
+        return pack(r["qualified"]) if r["status"]=="DECIDED" else ""
